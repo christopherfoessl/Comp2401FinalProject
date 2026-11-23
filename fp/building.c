@@ -1,34 +1,48 @@
 #include "defs.h"
 
-static int load_header(FILE *fp, char *entry_room, short *room_count, int *record_size, Van **van_out){
-    int magic;
+static int load_header(FILE *fp, unsigned char *entry_room, unsigned short *room_count, int *record_size, Van **van_out){
+    char magic[4];
     char version;
     char EMF_devices;
     char radio_devices;
     char temperature_devices;
     char fingerprints_devices;
     char writing_devices;
+    
+    fseek(fp, 0, SEEK_SET);
 
-    fread(&magic, 4, 1, fp);
-    fread(&version, 1, 1, fp);
-    fread(entry_room, 1, 1, fp);
-    fread(room_count, 2, 1, fp);
-    fread(&EMF_device, 1, 1, fp);
-    fread(&radio_devices, 1, 1, fp);
-    fread(&temperature_devices, 1, 1, fp);
-    fread(&fingerprints_devices, 1, 1, fp);
-    fread(&writing_devices, 1, 1, fp);
+    if (fread(magic, 4, 1, fp) != 1 ||
+        fread(&version, 1, 1, fp) != 1 ||
+        fread(entry_room, 1, 1, fp) != 1 ||
+        fread(room_count, 2, 1, fp) != 1 ||
+        fread(&EMF_devices, 1, 1, fp) != 1 ||
+        fread(&radio_devices, 1, 1, fp) != 1 ||
+        fread(&temperature_devices, 1, 1, fp) != 1 ||
+        fread(&fingerprints_devices, 1, 1, fp) != 1 ||
+        fread(&writing_devices, 1, 1, fp) != 1) {
+        return C_ERR_IO;
+    }
+
+    if (memcmp(magic, "BLDG", 4) != 0) return C_ERR_BAD_INPUT;
+    if (*room_count == 0 || *room_count > 32) return C_ERR_BAD_INPUT;
+    if (*entry_room >= *room_count) return C_ERR_BAD_INPUT;
 
     fseek(fp, 0, SEEK_END);
     long size = ftell(fp);
     rewind(fp);
 
     *record_size = (size - 16) / *room_count;
+    if (*record_size <= 4) return C_ERR_BAD_INPUT;
+    
+    fseek(fp, 16, SEEK_SET);
 
     Van* van = malloc(sizeof(Van));
+    if(van == NULL){
+        return C_ERR_ALLOC;
+    }
     van->emf_devices = EMF_devices;
     van->radio_devices = radio_devices;
-    van->temerature_devices = temperature_devices;
+    van->temperature_devices = temperature_devices;
     van->fingerprint_devices = fingerprints_devices;
     van->writing_devices = writing_devices;
 
@@ -36,55 +50,50 @@ static int load_header(FILE *fp, char *entry_room, short *room_count, int *recor
     return C_OK;
 }
 
-static int load_rooms(struct Building* building, FILE *fp, char entry_room, short room_count, int record_size, Van *van){
+static int load_rooms(struct Building* building, FILE *fp, unsigned char entry_room, unsigned short room_count, int record_size, Van *van){
     for(int i = 0; i < room_count; i++){
-        Room *room = malloc(sizeof(Room));
+        Room *room = calloc(1, sizeof(Room));
+        if(room == NULL){
+            free(room);
+            return C_ERR_ALLOC;
+        }
         // 3 because the 4 tailing bytes and the added one for null pointer
-        char room_name[record_size - 3];
-        char* ptr_room_name = malloc(sizeof(record_size - 3));
+        char* ptr_room_name = malloc(record_size - 3);
 
-        fread(room_name, record_size - 4, 1, fp);
-        strcpy(room_name, *ptr_room_name, record_size - 4);
+        if(ptr_room_name == NULL){
+            free(room);
+            free(ptr_room_name);
+            return C_ERR_ALLOC;
+        }
+
+        if (fread(ptr_room_name, record_size - 4, 1, fp) != 1) {
+            free(room);
+            free(ptr_room_name);
+            return C_ERR_IO;
+        }
+        
         ptr_room_name[record_size - 4] = '\0';
+
+        fseek(fp, 4, SEEK_CUR); 
 
         room->index = i;
         room->name = ptr_room_name;
 
         if(i == entry_room){
             room->van = van;
-        } else(
+        } else{
             room->van = NULL;
-        )
+        }
 
         building->rooms[i] = room;
     }
     return C_OK;
 }
 
-int building_load(struct Building* building, const char* path){
-    FILE *fp = fopen(const char *path, "rb")
-
-    if(fp === NULL){
-        return C_ERR_IO;
-    }
-
-    char entry_room;
-    short room_count;
-    int record_size;
-    Van* van;
-
-    load_header(fp, &entry_room, &room_count, &record_size, &van);
-    load_rooms(building, fp, entry_room, room_count, record_size, van);
-
-    fclose(fp);
-    connect_rooms(building, path, room_count, record_size);
-    return C_OK;
-}
-
 int connect_rooms(struct Building* building, const char* path, int room_count, int record_size){
-    FILE *fp = fopen(const char *path, "rb");
+    FILE *fp = fopen(path, "rb");
 
-    if(fp === NULL){
+    if(fp == NULL){
         return C_ERR_IO;
     }
     
@@ -93,10 +102,13 @@ int connect_rooms(struct Building* building, const char* path, int room_count, i
     for(int i = 0; i < room_count; i++){
         fseek(fp, record_size - 4, SEEK_CUR);
         
-        int connections;
-        fread(&connections, 4, 1, fp);
+        unsigned int connections;
+        if (fread(&connections, 4, 1, fp) != 1) {
+            fclose(fp);
+            return C_ERR_IO;
+        }
 
-        for(int j = 0; j < 32; j++){
+        for(int j = 0; j < room_count; j++){
             if((connections >> j) & 1){
                 building->rooms[i]->connections[j] = building->rooms[j];
             }
@@ -105,6 +117,52 @@ int connect_rooms(struct Building* building, const char* path, int room_count, i
     fclose(fp);
     return C_OK;
 }
+
+int building_load(struct Building* building, const char* path){
+    if (building == NULL || path == NULL) return C_ERR_BAD_ARG;
+
+    // start empty so cleanup is always safe
+    for (int i = 0; i < 32; i++) {
+        building->rooms[i] = NULL;
+    }
+
+    building->van = NULL;
+    building->room_count = 0;
+    building->entry = 0;
+    building->hunters = NULL;
+    building->num_hunters = 0;
+    building->hunter_capacity = 0;
+
+    FILE *fp = fopen(path, "rb");
+
+    if(fp == NULL){
+        return C_ERR_IO;
+    }
+
+    unsigned char entry_room;
+    unsigned short room_count;
+    int record_size;
+    Van* van = NULL;
+
+    int err = load_header(fp, &entry_room, &room_count, &record_size, &van);
+    if (err == C_OK) {
+        building->van = van;
+        building->entry = entry_room;
+        building->room_count = room_count;
+        err = load_rooms(building, fp, entry_room, room_count, record_size, van);
+    }
+
+    fclose(fp);
+
+    if (err == C_OK) err = connect_rooms(building, path, room_count, record_size);
+
+    if (err != C_OK) {
+        unload_building(building);
+        return err;
+    }
+    return C_OK;
+}
+
 
 Hunter *hunter_create(const char *name) {
     Hunter *hunter = malloc(sizeof(Hunter));
@@ -134,3 +192,29 @@ int hunters_append(struct Building* building, struct Hunter* hunter){
     building->num_hunters++;
     return C_OK;
 }
+
+int load_hunters(struct Building* building, const char* path){
+    FILE *fp = fopen(path, "rb");
+    if (fp == NULL) return C_ERR_IO;
+
+    char buffer[25];
+    while (fread(buffer, 24, 1, fp) == 1) {   
+        buffer[24] = '\0';
+
+        Hunter* hunter = hunter_create(buffer);
+        if (hunter == NULL) {
+            fclose(fp);
+            return C_ERR_ALLOC;
+        }
+
+        if (hunters_append(building, hunter) != C_OK) {
+            free(hunter);
+            fclose(fp);
+            return C_ERR_ALLOC;
+        }
+    }
+    fclose(fp);
+    return C_OK;
+}
+
+static void unload_building(struct Building* building) { (void)building; }
