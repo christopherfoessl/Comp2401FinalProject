@@ -4,7 +4,7 @@
 
 // create ghost_place()
 
-
+// test commit from VS
 
 // ghost_turn()
 
