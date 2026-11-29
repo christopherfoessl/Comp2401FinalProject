@@ -1,4 +1,7 @@
 #include "defs.h"
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
 
 static int load_header(FILE *fp, unsigned char *entry_room, unsigned short *room_count, int *record_size, Van **van_out){
     char magic[4];
@@ -6,7 +9,7 @@ static int load_header(FILE *fp, unsigned char *entry_room, unsigned short *room
     char EMF_devices;
     char radio_devices;
     char temperature_devices;
-    char fingerprints_devices;
+    char fingerprint_devices;
     char writing_devices;
     
     fseek(fp, 0, SEEK_SET);
@@ -18,7 +21,7 @@ static int load_header(FILE *fp, unsigned char *entry_room, unsigned short *room
         fread(&EMF_devices, 1, 1, fp) != 1 ||
         fread(&radio_devices, 1, 1, fp) != 1 ||
         fread(&temperature_devices, 1, 1, fp) != 1 ||
-        fread(&fingerprints_devices, 1, 1, fp) != 1 ||
+        fread(&fingerprint_devices, 1, 1, fp) != 1 ||
         fread(&writing_devices, 1, 1, fp) != 1) {
         return C_ERR_IO;
     }
@@ -43,7 +46,7 @@ static int load_header(FILE *fp, unsigned char *entry_room, unsigned short *room
     van->emf_devices = EMF_devices;
     van->radio_devices = radio_devices;
     van->temperature_devices = temperature_devices;
-    van->fingerprint_devices = fingerprints_devices;
+    van->fingerprint_devices = fingerprint_devices;
     van->writing_devices = writing_devices;
 
     *van_out = van;
@@ -147,9 +150,17 @@ int building_load(struct Building* building, const char* path){
     int err = load_header(fp, &entry_room, &room_count, &record_size, &van);
     if (err == C_OK) {
         building->van = van;
-        building->entry = entry_room;
         building->room_count = room_count;
         err = load_rooms(building, fp, entry_room, room_count, record_size, van);
+
+        if (err == C_OK){
+
+            if (entry_room >= building->room_count){
+                err = C_ERR_BAD_INPUT;
+            } else {
+                building->entry = building->rooms[entry_room];
+            }
+        }
     }
 
     fclose(fp);
@@ -219,9 +230,9 @@ int load_hunters(struct Building* building, const char* path){
 
 // potential code for building print, move to building file
 void building_print(const Building* building) {
-	printf("Building: %d rooms, entry: %s\n", building->num_rooms, building->entry->name);
+	printf("Building: %d rooms, entry: %s\n", building->room_count, building->entry->name);
 
-	for (int i = 0; i < building->num_rooms; i++) {
+	for (int i = 0; i < building->room_count; i++) {
 		Room *room = building->rooms[i];
 
 		printf("[%d] %s -> ", room->index, room->name);

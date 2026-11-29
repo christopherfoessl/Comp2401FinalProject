@@ -3,7 +3,7 @@
 
 #include "common.h"
 #include "tools.h"
-#include "building.c"
+
 
 /*
     Your definitions, structures and function declarations go in this file.
@@ -26,7 +26,7 @@ typedef struct Van {
 	int emf_devices;
 	int radio_devices;
 	int temperature_devices;
-	int fingerprints_devices;
+	int fingerprint_devices;
 	int writing_devices;
 
 	CaseBoard case_board;
@@ -43,7 +43,7 @@ struct Room {
 };
 
 typedef struct Hunter {
-	char *name;	
+	char name[25];	
 } Hunter;
 
 
@@ -51,19 +51,20 @@ typedef struct Hunter {
 
 typedef struct Building {
     Room *rooms[32];
-    int num_rooms;
+    int room_count;
     int hunter_capacity;
     Room *entry;
-    Van van;
-    Hunter *hunters;
+    Van* van;
+    Hunter **hunters;
     int num_hunters;
     
 } Building;
 
+/** 
 typedef struct Recorder {
 		
 } Recorder;
-
+**/
 
 typedef struct Ghost {
 	int type;
