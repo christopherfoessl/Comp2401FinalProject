@@ -78,25 +78,7 @@ void building_print(const struct Building* building);
 void building_cleanup(struct Building* building);
 
 
-// potential code for building print, move to building file
-void building_print(const Building* building) {
-	printf("Building: %d rooms, entry: %s\n", building->num_rooms, building->entry->name);
 
-	for (int i = 0; i < building->num_rooms; i++) {
-		Room *room = building->rooms[i];
-
-		printf("[%d] %s -> ", room->index, room->name);
-
-		for (int j = 0; j < room->num_connections; j++) {
-			printf("%s", room->connections[j]->name);
-			if (j < room->num_connections - 1) {
-				printf(", ");
-			}	
-		}
-	
-		printf("\n");
-	}	
-}
 
 
 #endif
