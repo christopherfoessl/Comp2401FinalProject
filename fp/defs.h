@@ -3,7 +3,7 @@
 
 #include "common.h"
 #include "tools.h"
-
+#include <pthread.h>
 
 /*
     Your definitions, structures and function declarations go in this file.
@@ -38,8 +38,7 @@ struct Room {
 	int index;
 	Room *connections[32];
 	int num_connections;
-	Van *van;
-		
+	Van *van;	
 };
 
 typedef struct Hunter {
@@ -57,26 +56,27 @@ typedef struct Building {
     Van* van;
     Hunter **hunters;
     int num_hunters;
+
+	pthread_mutex_t occupancy_lock;
+	bool occupancy_lock_initialized;
     
 } Building;
 
-/** 
-typedef struct Recorder {
-		
-} Recorder;
-**/
 
 typedef struct Ghost {
-	int type;
-	unsigned char turn_count;
-	
-		
+    enum GhostType type;
+    Room *room;
+    unsigned char turn_count;
+    struct Recorder recorder;
 } Ghost;
 
 // building methods
 int  building_load(struct Building* building, const char* path);
 void building_print(const struct Building* building);
 void building_cleanup(struct Building* building);
+
+// ghost methods
+int ghost_place(Ghost *ghost, Building *building);
 
 
 

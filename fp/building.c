@@ -97,6 +97,7 @@ int connect_rooms(struct Building* building, const char* path, int room_count, i
     FILE *fp = fopen(path, "rb");
 
     if(fp == NULL){
+        building_cleanup(building);
         return C_ERR_IO;
     }
     
@@ -124,6 +125,14 @@ int connect_rooms(struct Building* building, const char* path, int room_count, i
 
 int building_load(struct Building* building, const char* path){
     if (building == NULL || path == NULL) return C_ERR_BAD_ARG;
+
+    building->occupancy_lock_initialized = false;
+
+    if (pthread_mutex_init(&building->occupancy_lock, NULL) != 0) {
+        return C_ERR;
+    }
+
+    building->occupancy_lock_initialized = true;
 
     // start empty so cleanup is always safe
     for (int i = 0; i < 32; i++) {
@@ -301,4 +310,9 @@ void building_cleanup(struct Building* building) {
     building->entry = NULL;
     building->num_hunters = 0;
     building->hunter_capacity = 0;
+
+    if (building->occupancy_lock_initialized) {
+        pthread_mutex_destroy(&building->occupancy_lock);
+        building->occupancy_lock_initialized = false;
+    }
 }
