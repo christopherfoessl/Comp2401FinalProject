@@ -114,6 +114,7 @@ int connect_rooms(struct Building* building, const char* path, int room_count, i
         for(int j = 0; j < room_count; j++){
             if((connections >> j) & 1){
                 building->rooms[i]->connections[j] = building->rooms[j];
+                building->rooms[i]->num_connections++;
             }
         }
     }
@@ -168,7 +169,7 @@ int building_load(struct Building* building, const char* path){
     if (err == C_OK) err = connect_rooms(building, path, room_count, record_size);
 
     if (err != C_OK) {
-        unload_building(building);
+        building_cleanup(building);
         return err;
     }
     return C_OK;
@@ -213,13 +214,34 @@ int load_hunters(struct Building* building, const char* path){
         buffer[24] = '\0';
 
         Hunter* hunter = hunter_create(buffer);
+        // free to avoid memory leak
         if (hunter == NULL) {
             fclose(fp);
+
+            for (int i = 0; i < building->num_hunters; i++) {
+                free(building->hunters[i]);
+            }
+
+            free(building->hunters);
+            building->hunters = NULL;
+            building->num_hunters = 0;
+            building->hunter_capacity = 0;
+
             return C_ERR_ALLOC;
-        }
+    }
 
         if (hunters_append(building, hunter) != C_OK) {
             free(hunter);
+
+            for (int i = 0; i < building->num_hunters; i++) {
+                free(building->hunters[i]);
+            }
+
+            free(building->hunters);
+            building->hunters = NULL;
+            building->num_hunters = 0;
+            building->hunter_capacity = 0;
+
             fclose(fp);
             return C_ERR_ALLOC;
         }
