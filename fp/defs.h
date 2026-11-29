@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "tools.h"
+#include "building.c"
 
 /*
     Your definitions, structures and function declarations go in this file.
