@@ -248,4 +248,35 @@ void building_print(const Building* building) {
 	}	
 }
 
-static void unload_building(struct Building* building) { (void)building; }
+void building_cleanup(struct Building* building) {
+    if (building == NULL) 
+        return;
+
+    // frees each room and its name
+    for (int i = 0; i < building->room_count; i++) {
+        if (building->rooms[i] != NULL) {
+            free(building->rooms[i]->name);
+            free(building->rooms[i]);
+            building->rooms[i] = NULL;
+        }
+    }
+
+    // free van
+    free(building->van);
+    building->van = NULL;
+
+    // Free each hunter
+    for (int i = 0; i < building->num_hunters; i++) {
+        free(building->hunters[i]);
+    }
+
+    
+    free(building->hunters);
+    building->hunters = NULL;
+
+    // reset fields
+    building->room_count = 0;
+    building->entry = NULL;
+    building->num_hunters = 0;
+    building->hunter_capacity = 0;
+}
