@@ -77,6 +77,7 @@ void building_cleanup(struct Building* building);
 
 // ghost methods
 int ghost_place(Ghost *ghost, Building *building);
+int ghost_move(Ghost *ghost, Building *building);
 
 
 

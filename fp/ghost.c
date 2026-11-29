@@ -47,10 +47,38 @@ int ghost_place(Ghost *ghost, Building *building) {
     return C_OK;
 }
 
-// test commit from VS
+int ghost_move(Ghost *ghost, Building *building) {
+    if (ghost == NULL || building == NULL || ghost->room == NULL)
+        return C_ERR_BAD_ARG;
 
-// ghost_turn()
+    Room *current_room = ghost->room;
 
-// ghost_haunt()
+    // case where no connected rooms to move to
+    if (current_room->num_connections == 0)
+        return C_OK;
 
-// ghost_move
+    // choose random connected room
+    int index = tools_rand_int(0, current_room->num_connections);
+    Room *next_room = current_room->connections[index];
+
+    pthread_mutex_lock(&building->occupancy_lock);
+
+    // Check whether hunters are present
+    if (current_room->hunter_count > 0) {
+        pthread_mutex_unlock(&building->occupancy_lock);
+        return C_OK;
+    }
+
+    // leave current room
+    record_event(&ghost->recorder, REC_LEAVE, current_room->index, 0);
+    current_room->ghost_present = false;
+
+    // enter next room
+    ghost->room = next_room;
+    next_room->ghost_present = true;
+    record_event(&ghost->recorder, REC_ENTER, next_room->index, 0);
+
+    pthread_mutex_unlock(&building->occupancy_lock);
+
+    return C_OK;
+}
