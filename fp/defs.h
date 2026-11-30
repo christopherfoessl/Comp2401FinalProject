@@ -76,9 +76,46 @@ void building_print(const struct Building* building);
 void building_cleanup(struct Building* building);
 
 // ghost methods
+
+/**
+ * initializes and places the ghost in the building
+ *
+ * @param[out] ghost   the ghost to initialize
+ * @param[in]  building the building containing the rooms
+ * @return C_OK on success, or an error code on failure
+ */
 int ghost_place(Ghost *ghost, Building *building);
+
+/**
+ * @brief moves the ghost to a randomly selected connected room, if
+ *        there are no hunters in its current room
+ *
+ * @param[in,out] ghost   pointer to the ghost being moved.
+ * @param[in,out] building Pointer to the building containing the ghost and rooms.
+ *
+ * @return C_OK if successful, or an error code if an error occurs
+ */
 int ghost_move(Ghost *ghost, Building *building);
 
+/**
+ * @brief leaves one of the ghosts evidence types in its current room
+ *
+ * @param[in,out] ghost pointer to the ghost leaving evidence
+ *
+ * @return C_OK if successful, or an error code if an error occurs.
+ */
+int ghost_haunt(Ghost *ghost);
+
+
+/**
+ * @brief executes one turn of the ghost's simulation
+ *
+ * @param[in,out] ghost Pointer to the ghost
+ * @param[in,out] building pointer to the building
+ *
+ * @return C_OK if successful, or an error code if an error occurs
+ */
+int ghost_turn(Ghost *ghost, Building *building);
 
 
 
