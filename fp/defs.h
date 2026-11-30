@@ -12,6 +12,7 @@
     them, with these names and parameters. Everything else is yours to design.
 */
 
+
 typedef struct Room Room;
 
 typedef struct CaseBoard {
@@ -39,11 +40,19 @@ struct Room {
 	Room *connections[32];
 	int num_connections;
 	Van *van;
-		
+
+	bool ghost_present;
+	int hunter_count;
+
+	EvidenceByte evidence;
 };
 
 typedef struct Hunter {
 	char name[25];	
+	Recorder rec;
+	Room *room;
+	enum EvidenceType device;
+	int id;
 } Hunter;
 
 
@@ -55,7 +64,7 @@ typedef struct Building {
     int hunter_capacity;
     Room *entry;
     Van* van;
-    Hunter **hunters;
+    Hunter *Hunters;
     int num_hunters;
     
 } Building;
@@ -69,8 +78,8 @@ typedef struct Recorder {
 typedef struct Ghost {
 	int type;
 	unsigned char turn_count;
-	
-		
+	Recorder rec;
+	Room* room;
 } Ghost;
 
 // building methods

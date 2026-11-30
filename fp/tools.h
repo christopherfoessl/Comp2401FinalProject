@@ -137,12 +137,12 @@ struct Record {
 
 #define RECORDER_MAX_RECORDS 100000 // recording stops here, in case of a runaway loop
 
-struct Recorder {
+typedef struct {
     FILE*    file;
     uint8_t  kind;
     uint16_t entity;
     long     count;
-};
+} Recorder;
 
 /**
  * Opens this entity's recording: rec-g0.bin for the ghost, rec-h<entity>.bin for a hunter.

@@ -199,6 +199,7 @@ int hunters_append(struct Building* building, struct Hunter* hunter){
         building->hunters = new_arr;
         building->hunter_capacity = new_capacity;
     }
+    hunter->id = building->num_hunters;
     building->hunters[building->num_hunters] = hunter;
     building->num_hunters++;
     return C_OK;
