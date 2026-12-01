@@ -14,6 +14,7 @@
 
 
 typedef struct Room Room;
+typedef struct Recorder Recorder;
 
 typedef struct CaseBoard {
 	bool emf;
@@ -49,14 +50,11 @@ struct Room {
 
 typedef struct Hunter {
 	char name[25];	
-	Recorder recorder;
+	struct Recorder recorder;
 	Room *room;
 	enum EvidenceType device;
 	int id;
 } Hunter;
-
-
-
 
 typedef struct Building {
     Room *rooms[32];
@@ -64,7 +62,7 @@ typedef struct Building {
     int hunter_capacity;
     Room *entry;
     Van* van;
-    Hunter *Hunters;
+    Hunter **hunters;
     int num_hunters;
 
 	pthread_mutex_t occupancy_lock;
@@ -74,9 +72,8 @@ typedef struct Building {
 
 
 typedef struct Ghost {
-	int type;
 	unsigned char turn_count;
-	Recorder recorder;
+	struct Recorder recorder;
 	Room* room;
 	enum GhostType type;
 } Ghost;
@@ -115,7 +112,7 @@ int ghost_move(Ghost *ghost, Building *building);
  *
  * @return C_OK if successful, or an error code if an error occurs.
  */
-int ghost_haunt(Ghost *ghost);
+int ghost_haunt(Ghost *ghost, Building *building);
 
 
 /**
@@ -129,6 +126,12 @@ int ghost_haunt(Ghost *ghost);
 int ghost_turn(Ghost *ghost, Building *building);
 
 
-
-
+int  room_enter(Room *room, struct Ghost *ghost, struct Hunter *hunter, bool trail);
+int  room_leave(Room *room, struct Ghost *ghost, struct Hunter *hunter);
+int  room_haunt(Room *room, struct Recorder *rec, EvidenceByte evidence);
+bool room_search(Room *room, Recorder *rec, enum EvidenceType device);
+int  room_exit(Room *room, struct Ghost *ghost, struct Hunter *hunter, int reason);
+Hunter *hunter_create(const char *name);
+int     hunters_append(struct Building* building, struct Hunter* hunter);
+int     load_hunters(struct Building* building, const char* path);
 #endif

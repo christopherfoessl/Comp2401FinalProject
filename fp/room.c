@@ -31,12 +31,16 @@ int room_enter(Room *room, struct Ghost *ghost, struct Hunter *hunter, bool trai
 
         return C_OK;
     }
-
+    return C_OK;
 }
 
-int room_leave(Room *room, struct Ghost *ghost, struct Hunter *hunter, bool trail){
+int room_leave(Room *room, struct Ghost *ghost, struct Hunter *hunter){
 
     if(hunter == NULL && ghost == NULL ){
+        return C_ERR_BAD_ARG;
+    }
+
+    if(hunter && ghost){
         return C_ERR_BAD_ARG;
     }
 
@@ -48,7 +52,7 @@ int room_leave(Room *room, struct Ghost *ghost, struct Hunter *hunter, bool trai
         Recorder* rec = &hunter->recorder;
         hunter->room = NULL;
         room->hunter_count = room->hunter_count - 1;
-        record_event(rec, REC_LEAVE, room->index, trail);
+        record_event(rec, REC_LEAVE, room->index, 0);
 
         return C_OK;
     }
@@ -61,6 +65,7 @@ int room_leave(Room *room, struct Ghost *ghost, struct Hunter *hunter, bool trai
 
         return C_OK;
     }
+    return C_OK;
 }
 
 
@@ -123,4 +128,5 @@ int room_exit(Room *room, struct Ghost *ghost, struct Hunter *hunter, int reason
 
         return C_OK;
     }
+    return C_OK;
 }

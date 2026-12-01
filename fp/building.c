@@ -114,7 +114,8 @@ int connect_rooms(struct Building* building, const char* path, int room_count, i
 
         for(int j = 0; j < room_count; j++){
             if((connections >> j) & 1){
-                building->rooms[i]->connections[j] = building->rooms[j];
+                //add room j to room i's list of connections in the next empty slot
+                building->rooms[i]->connections[building->rooms[i]->num_connections] = building->rooms[j];
                 building->rooms[i]->num_connections++;
             }
         }
@@ -129,7 +130,7 @@ int building_load(struct Building* building, const char* path){
     building->occupancy_lock_initialized = false;
 
     if (pthread_mutex_init(&building->occupancy_lock, NULL) != 0) {
-        return C_ERR;
+        return C_ERR_IO;
     }
 
     building->occupancy_lock_initialized = true;
