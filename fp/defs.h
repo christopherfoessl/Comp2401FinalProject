@@ -49,7 +49,7 @@ struct Room {
 
 typedef struct Hunter {
 	char name[25];	
-	Recorder rec;
+	Recorder recorder;
 	Room *room;
 	enum EvidenceType device;
 	int id;

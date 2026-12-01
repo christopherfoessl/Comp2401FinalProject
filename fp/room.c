@@ -16,7 +16,7 @@ int room_enter(Room *room, struct Ghost *ghost, struct Hunter *hunter, bool trai
     }
 
     if(ghost == NULL){
-        Recorder* rec = &hunter->rec;
+        Recorder* rec = &hunter->recorder;
         hunter->room = room;
         room->hunter_count = room->hunter_count + 1;
         record_event(rec, REC_ENTER, room->index, trail);
@@ -24,7 +24,7 @@ int room_enter(Room *room, struct Ghost *ghost, struct Hunter *hunter, bool trai
         return C_OK;
     }
     if(hunter == NULL){
-        Recorder* rec = &ghost->rec;
+        Recorder* rec = &ghost->recorder;
         ghost->room = room;
         room->ghost_present = true;
         record_event(rec, REC_ENTER, room->index, 0);
@@ -45,7 +45,7 @@ int room_leave(Room *room, struct Ghost *ghost, struct Hunter *hunter, bool trai
     }
 
     if(ghost == NULL){
-        Recorder* rec = &hunter->rec;
+        Recorder* rec = &hunter->recorder;
         hunter->room = NULL;
         room->hunter_count = room->hunter_count - 1;
         record_event(rec, REC_LEAVE, room->index, trail);
@@ -54,7 +54,7 @@ int room_leave(Room *room, struct Ghost *ghost, struct Hunter *hunter, bool trai
     }
 
     if(hunter == NULL){
-        Recorder* rec = &ghost->rec;
+        Recorder* rec = &ghost->recorder;
         ghost->room = NULL;
         room->ghost_present = false;
         record_event(rec, REC_LEAVE, room->index, 0);
@@ -107,7 +107,7 @@ int room_exit(Room *room, struct Ghost *ghost, struct Hunter *hunter, int reason
     }
 
     if(ghost == NULL){
-        Recorder* rec = &hunter->rec;
+        Recorder* rec = &hunter->recorder;
         hunter->room = NULL;
         room->hunter_count = room->hunter_count - 1;
         record_event(rec, REC_EXIT, room->index, reason);
@@ -116,7 +116,7 @@ int room_exit(Room *room, struct Ghost *ghost, struct Hunter *hunter, int reason
     }
 
     if(hunter == NULL){
-        Recorder* rec = &ghost->rec;
+        Recorder* rec = &ghost->recorder;
         ghost->room = NULL;
         room->ghost_present = false;
         record_event(rec, REC_EXIT, room->index, 0);
