@@ -97,6 +97,7 @@ int connect_rooms(struct Building* building, const char* path, int room_count, i
     FILE *fp = fopen(path, "rb");
 
     if(fp == NULL){
+        building_cleanup(building);
         return C_ERR_IO;
     }
     
@@ -114,6 +115,7 @@ int connect_rooms(struct Building* building, const char* path, int room_count, i
         for(int j = 0; j < room_count; j++){
             if((connections >> j) & 1){
                 building->rooms[i]->connections[j] = building->rooms[j];
+                building->rooms[i]->num_connections++;
             }
         }
     }
@@ -123,6 +125,14 @@ int connect_rooms(struct Building* building, const char* path, int room_count, i
 
 int building_load(struct Building* building, const char* path){
     if (building == NULL || path == NULL) return C_ERR_BAD_ARG;
+
+    building->occupancy_lock_initialized = false;
+
+    if (pthread_mutex_init(&building->occupancy_lock, NULL) != 0) {
+        return C_ERR;
+    }
+
+    building->occupancy_lock_initialized = true;
 
     // start empty so cleanup is always safe
     for (int i = 0; i < 32; i++) {
@@ -168,7 +178,7 @@ int building_load(struct Building* building, const char* path){
     if (err == C_OK) err = connect_rooms(building, path, room_count, record_size);
 
     if (err != C_OK) {
-        unload_building(building);
+        building_cleanup(building);
         return err;
     }
     return C_OK;
@@ -214,13 +224,34 @@ int load_hunters(struct Building* building, const char* path){
         buffer[24] = '\0';
 
         Hunter* hunter = hunter_create(buffer);
+        // free to avoid memory leak
         if (hunter == NULL) {
             fclose(fp);
+
+            for (int i = 0; i < building->num_hunters; i++) {
+                free(building->hunters[i]);
+            }
+
+            free(building->hunters);
+            building->hunters = NULL;
+            building->num_hunters = 0;
+            building->hunter_capacity = 0;
+
             return C_ERR_ALLOC;
-        }
+    }
 
         if (hunters_append(building, hunter) != C_OK) {
             free(hunter);
+
+            for (int i = 0; i < building->num_hunters; i++) {
+                free(building->hunters[i]);
+            }
+
+            free(building->hunters);
+            building->hunters = NULL;
+            building->num_hunters = 0;
+            building->hunter_capacity = 0;
+
             fclose(fp);
             return C_ERR_ALLOC;
         }
@@ -249,4 +280,40 @@ void building_print(const Building* building) {
 	}	
 }
 
-static void unload_building(struct Building* building) { (void)building; }
+void building_cleanup(struct Building* building) {
+    if (building == NULL) 
+        return;
+
+    // frees each room and its name
+    for (int i = 0; i < building->room_count; i++) {
+        if (building->rooms[i] != NULL) {
+            free(building->rooms[i]->name);
+            free(building->rooms[i]);
+            building->rooms[i] = NULL;
+        }
+    }
+
+    // free van
+    free(building->van);
+    building->van = NULL;
+
+    // Free each hunter
+    for (int i = 0; i < building->num_hunters; i++) {
+        free(building->hunters[i]);
+    }
+
+    
+    free(building->hunters);
+    building->hunters = NULL;
+
+    // reset fields
+    building->room_count = 0;
+    building->entry = NULL;
+    building->num_hunters = 0;
+    building->hunter_capacity = 0;
+
+    if (building->occupancy_lock_initialized) {
+        pthread_mutex_destroy(&building->occupancy_lock);
+        building->occupancy_lock_initialized = false;
+    }
+}
