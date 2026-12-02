@@ -4,6 +4,11 @@
 #include "common.h"
 #include "tools.h"
 #include <pthread.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
+#define HUNTER_TURNS 200
+#define GHOST_TURNS  200
 
 /*
     Your definitions, structures and function declarations go in this file.
@@ -15,24 +20,13 @@
 
 typedef struct Room Room;
 typedef struct Recorder Recorder;
+typedef struct TrailNode TrailNode;
 
-typedef struct CaseBoard {
-	bool emf;
-	bool radio;
-	bool temperature;
-	bool fingerprints;
-	bool writing;
-} CaseBoard;
+
 
 typedef struct Van {
-	int emf_devices;
-	int radio_devices;
-	int temperature_devices;
-	int fingerprint_devices;
-	int writing_devices;
-
-	CaseBoard case_board;
-				
+	int devices[EVIDENCE_TYPE_COUNT];
+	EvidenceByte evidence;		
 } Van;
 
 struct Room {
@@ -47,13 +41,28 @@ struct Room {
 
 	EvidenceByte evidence;
 };
+typedef struct TrailNode {
+	Room *room;
+	TrailNode *next;
+} TrailNode;
+
+typedef struct Trail {
+	TrailNode* head;
+} Trail;
 
 typedef struct Hunter {
 	char name[25];	
 	struct Recorder recorder;
 	Room *room;
 	enum EvidenceType device;
+	enum EvidenceType found;
+	int fear;
+	int fear_max;
 	int id;
+	int turn_count;
+	Trail* trail;
+	bool heading_back;
+	
 } Hunter;
 
 typedef struct Building {
@@ -134,4 +143,22 @@ int  room_exit(Room *room, struct Ghost *ghost, struct Hunter *hunter, int reaso
 Hunter *hunter_create(const char *name);
 int     hunters_append(struct Building* building, struct Hunter* hunter);
 int     load_hunters(struct Building* building, const char* path);
+bool van_take(Hunter* hunter, Van* van);
+void van_return(Hunter* hunter, Van* van);
+bool van_report(Hunter* hunter, Van* van);
+
+// hunter methods
+int   hunter_place(Hunter* hunter, Building* building, int max_fear);
+int   hunter_turn(Building* building, Hunter* hunter);
+int   hunter_retrace(Hunter* hunter);
+int   hunter_wander(Hunter* hunter);
+void  hunter_search(Hunter* hunter);
+int   hunter_leave(Hunter* hunter, enum ExitReason reason);
+
+// trail methods
+int   push_trail(Hunter* hunter, Room* room);
+Room* peek_trail(Hunter* hunter);
+void  pop_trail(Hunter* hunter);
+void  clear_trail(Hunter* hunter);
 #endif
+

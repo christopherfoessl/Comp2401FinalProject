@@ -43,11 +43,12 @@ static int load_header(FILE *fp, unsigned char *entry_room, unsigned short *room
     if(van == NULL){
         return C_ERR_ALLOC;
     }
-    van->emf_devices = EMF_devices;
-    van->radio_devices = radio_devices;
-    van->temperature_devices = temperature_devices;
-    van->fingerprint_devices = fingerprint_devices;
-    van->writing_devices = writing_devices;
+    van->devices[evidence_index(EV_EMF)]          = EMF_devices;
+    van->devices[evidence_index(EV_RADIO)]        = radio_devices;
+    van->devices[evidence_index(EV_TEMPERATURE)]  = temperature_devices;
+    van->devices[evidence_index(EV_FINGERPRINTS)] = fingerprint_devices;
+    van->devices[evidence_index(EV_WRITING)]      = writing_devices;
+    van->evidence = EV_NONE;
 
     *van_out = van;
     return C_OK;
