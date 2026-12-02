@@ -190,11 +190,29 @@ int building_load(struct Building* building, const char* path){
 Hunter *hunter_create(const char *name) {
     Hunter *hunter = malloc(sizeof(Hunter));
     if (hunter == NULL) return NULL;
+
     strncpy(hunter->name, name, 24);
     hunter->name[24] = '\0';
+
+    hunter->room         = NULL;
+    hunter->device       = EV_NONE;
+    hunter->found        = EV_NONE;
+    hunter->fear         = 0;
+    hunter->fear_max     = 0;
+    hunter->turn_count   = HUNTER_TURNS;
+    hunter->heading_back = false;
+    hunter->searches     = 0;
+    hunter->id           = 0;
+
+    hunter->trail = malloc(sizeof(Trail));
+    if (hunter->trail == NULL) {
+        free(hunter);
+        return NULL;
+    }
+    hunter->trail->head = NULL;
+
     return hunter;
 }
-
 int hunters_append(struct Building* building, struct Hunter* hunter){
     if(building->num_hunters == building->hunter_capacity){
         int new_capacity = (building->hunter_capacity == 0) ? 4 : building->hunter_capacity * 2;
@@ -299,9 +317,18 @@ void building_cleanup(struct Building* building) {
     free(building->van);
     building->van = NULL;
 
-    // Free each hunter
+    //free hunter
     for (int i = 0; i < building->num_hunters; i++) {
-        free(building->hunters[i]);
+        Hunter* hunter = building->hunters[i];
+
+        if (hunter->trail != NULL) {
+            clear_trail(hunter);
+            free(hunter->trail);
+            hunter->trail = NULL;
+        }
+        recorder_close(&hunter->recorder);
+
+        free(hunter);
     }
 
     

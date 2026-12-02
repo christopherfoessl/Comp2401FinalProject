@@ -7,8 +7,9 @@ bool van_report(Hunter* hunter, Van* van){
         van->evidence |= hunter->found;
         record_event(&hunter->recorder, REC_REPORT, hunter->room->index, hunter->found);
         hunter->found = EV_NONE;
-        hunter->heading_back = false;
     }
+    hunter->heading_back = false;
+    hunter->searches = 0;
     if (evidence_identifies_ghost(van->evidence, NULL)) {
         return true;
     }

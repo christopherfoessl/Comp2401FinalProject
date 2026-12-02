@@ -172,6 +172,11 @@ void hunter_search(Hunter* hunter){
     if (room_search(hunter->room, &hunter->recorder, hunter->device)) {
         hunter->found |= hunter->device;
         hunter->heading_back = true;
+    } else {
+        hunter->searches++;
+        if (hunter->searches >= GIVE_UP_SEARCHES) {
+            hunter->heading_back = true;
+        }
     }
 }
 
