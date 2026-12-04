@@ -79,9 +79,7 @@ typedef struct Building {
     Van* van;
     Hunter **hunters;
     int num_hunters;
-	int hunter_capacity
-	
-    
+	int hunter_capacity;
 } Building;
 
 
@@ -106,18 +104,17 @@ void building_cleanup(struct Building* building);
  * @param[in]  building the building containing the rooms
  * @return C_OK on success, or an error code on failure
  */
-int ghost_place(Ghost *ghost, Building *building);
+int ghost_place(Ghost *ghost, Building* building);
 
 /**
  * @brief moves the ghost to a randomly selected connected room, if
  *        there are no hunters in its current room
  *
  * @param[in,out] ghost   pointer to the ghost being moved.
- * @param[in,out] building Pointer to the building containing the ghost and rooms.
- *
+ * 
  * @return C_OK if successful, or an error code if an error occurs
  */
-int ghost_move(Ghost *ghost, Building *building);
+int ghost_move(Ghost *ghost);
 
 /**
  * @brief leaves one of the ghosts evidence types in its current room
@@ -126,18 +123,17 @@ int ghost_move(Ghost *ghost, Building *building);
  *
  * @return C_OK if successful, or an error code if an error occurs.
  */
-int ghost_haunt(Ghost *ghost, Building *building);
+int ghost_haunt(Ghost *ghost);
 
 
 /**
  * @brief executes one turn of the ghost's simulation
  *
  * @param[in,out] ghost Pointer to the ghost
- * @param[in,out] building pointer to the building
  *
  * @return C_OK if successful, or an error code if an error occurs
  */
-int ghost_turn(Ghost *ghost, Building *building);
+int ghost_turn(Ghost *ghost);
 
 
 // room methods
@@ -261,7 +257,7 @@ bool van_take(Hunter* hunter, Van* van);
  * @param[in,out] hunter the hunter returning its device
  * @param[in,out] van    the van receiving the device
  */
-void van_return(Hunter* hunter, Van* van);
+int van_return(Hunter* hunter, Van* van);
 
 /**
  * @brief reports a hunter's found evidence to the case board, recording REC_REPORT,
@@ -298,7 +294,7 @@ int   hunter_place(Hunter* hunter, Building* building, int max_fear);
  *
  * @return C_OK if successful, or an error code if an error occurs
  */
-int   hunter_turn(Building* building, Hunter* hunter);
+int   hunter_turn(Hunter* hunter);
 
 /**
  * @brief moves a hunter one room back along its trail, recording REC_ENTER with arg 1
@@ -381,6 +377,9 @@ void  clear_trail(Hunter* hunter);
 
 
 bool any_hunter_active(Building* building);
+void* ghost_thread(void* arg);
+void* hunter_thread(void* arg);
+bool room_ghost_here(Room* room);
 
 #endif
 

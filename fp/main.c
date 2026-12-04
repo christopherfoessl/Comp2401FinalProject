@@ -17,50 +17,77 @@ int main(int argc, char* argv[]){
     struct Config config;
     Building building;
     Ghost ghost;
+    if (tools_parse_args(argc, argv, &config) != C_OK) return 1;
+    
+    int err = building_load(&building, config.building);
+    if (err != C_OK){
+        printf("Simulation stopped: error %d\n", err);
+        return 1;
+    }
+
+    err = load_hunters(&building, config.crew);
+    if (err != C_OK){
+        printf("Simulation stopped: error %d\n", err);
+        building_cleanup(&building);
+        return 1;
+    }
+
+    err = ghost_place(&ghost, &building);
+    if (err != C_OK){
+        printf("Simulation stopped: error %d\n", err);
+        building_cleanup(&building);
+        return 1;
+    }
+
+    //place hunters at start
+    for(int i = 0; i < building.num_hunters; i++){
+        err = hunter_place(building.hunters[i], &building, config.fear_max);
+        if(err != C_OK){
+            printf("Simulation stopped: error %d\n", err);
+            building_cleanup(&building);
+            return 1;
+        }
+    }
+    
     if(config.threaded){
 
-    }
-        if (tools_parse_args(argc, argv, &config) != C_OK) return 1;
+        // this is where the ghost_thread is stored
+        pthread_t ghost_thread_id;
+        //this is where the hunter_threads are stored
+        pthread_t* hunter_threads = malloc(building.num_hunters * sizeof(pthread_t));
 
-        Building building;
-
-        int err = building_load(&building, config.building);
-        if (err != C_OK){
-            printf("Simulation stopped: error %d\n", err);
-            return 1;
+        //fail on malloc
+        if(hunter_threads == NULL){
+            return C_ERR_ALLOC;
         }
 
-        err = load_hunters(&building, config.crew);
-        if (err != C_OK){
-            printf("Simulation stopped: error %d\n", err);
-            building_cleanup(&building);
-            return 1;
-        }
-
-        Ghost ghost;
-        err = ghost_place(&ghost, &building);
-        if (err != C_OK){
-            printf("Simulation stopped: error %d\n", err);
-            building_cleanup(&building);
-            return 1;
-        }
-
-        //place hunters at start
+        //create the thread for ghost at id using the threaded method and taking the address of ghost as the arg
+        pthread_create(&ghost_thread_id, NULL, ghost_thread, &ghost);
         for(int i = 0; i < building.num_hunters; i++){
-            err = hunter_place(building.hunters[i], &building, config.fear_max);
-            if(err != C_OK){
-                printf("Simulation stopped: error %d\n", err);
-                building_cleanup(&building);
-                return 1;
-            }
+            //create each thread for each hunter storing it in hunter threads and running the threadded system
+            pthread_create(&hunter_threads[i], NULL, hunter_thread, building.hunters[i]);
         }
+
+        //join the ghost thread
+        pthread_join(ghost_thread_id, NULL);
+        for(int i = 0; i < building.num_hunters; i++){
+            //join the hunters
+            pthread_join(hunter_threads[i], NULL);
+        }
+        free(hunter_threads); 
+        building_print(&building);
+        building_cleanup(&building);
+        return 0;
+    }
+
+    else {
 
         //while loop for each turn, if there is no hunters in any rooms in the building or the ghost has exited then break print then clean 
         while(ghost.room != NULL || any_hunter_active(&building)){
 
             //check ghost still exists then run a ghost turn
             if(ghost.room != NULL){
-                err = ghost_turn(&ghost, &building);
+                err = ghost_turn(&ghost);
                 if(err != C_OK){
                     break;
                 }
@@ -69,7 +96,7 @@ int main(int argc, char* argv[]){
             //loop over hunters and run their turn 
             for(int i = 0; i < building.num_hunters; i++){
                 if(building.hunters[i]->room != NULL){
-                    err = hunter_turn(&building, building.hunters[i]);
+                    err = hunter_turn(building.hunters[i]);
                     if(err != C_OK){
                         //break the for loop on err
                         break;
@@ -94,4 +121,5 @@ int main(int argc, char* argv[]){
         building_cleanup(&building);
     
         return 0;
+    }
 }

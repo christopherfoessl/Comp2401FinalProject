@@ -43,14 +43,20 @@ static int load_header(FILE *fp, unsigned char *entry_room, unsigned short *room
     if(van == NULL){
         return C_ERR_ALLOC;
     }
-    van->devices[evidence_index(EV_EMF)]          = EMF_devices;
-    van->devices[evidence_index(EV_RADIO)]        = radio_devices;
-    van->devices[evidence_index(EV_TEMPERATURE)]  = temperature_devices;
-    van->devices[evidence_index(EV_FINGERPRINTS)] = fingerprint_devices;
-    van->devices[evidence_index(EV_WRITING)]      = writing_devices;
+    
+    //declaring the semiphores 
+    sem_init(&van->devices[evidence_index(EV_EMF)], 0, (unsigned char)EMF_devices);
+    sem_init(&van->devices[evidence_index(EV_RADIO)], 0, (unsigned char)radio_devices);
+    sem_init(&van->devices[evidence_index(EV_TEMPERATURE)], 0, (unsigned char)temperature_devices);
+    sem_init(&van->devices[evidence_index(EV_FINGERPRINTS)], 0, (unsigned char)fingerprint_devices);
+    sem_init(&van->devices[evidence_index(EV_WRITING)], 0, (unsigned char)writing_devices);
+    //setting the mutex to null
+    pthread_mutex_init(&van->lock, NULL);
+
     van->evidence = EV_NONE;
 
     *van_out = van;
+    
     return C_OK;
 }
 
@@ -64,7 +70,7 @@ static int load_rooms(struct Building* building, FILE *fp, unsigned char entry_r
         // init mutex
         if (pthread_mutex_init(&room->lock, NULL) != 0) {
             free(room);
-            return C_ERR;
+            return C_ERR_BAD_INPUT;
         }
 
         room->lock_initialized = true;

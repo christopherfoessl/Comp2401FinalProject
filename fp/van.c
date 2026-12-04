@@ -27,7 +27,7 @@ bool van_report(Hunter* hunter, Van* van){
 
 int van_return(Hunter* hunter, Van* van){
 
-    if(hunter->device == EV_NONE) return;
+    if(hunter->device == EV_NONE) return C_OK;
     
     record_event(&hunter->recorder, REC_RETURN, hunter->room->index, hunter->device);
     //if it didnt work then return bad input since the input into the function must of been bad
@@ -50,6 +50,6 @@ bool van_take(Hunter* hunter, Van* van){
             record_event(&hunter->recorder, REC_CHECKOUT, hunter->room->index, hunter->device);
             return true;
         }
-        return false;
     }
+    return false;
 }

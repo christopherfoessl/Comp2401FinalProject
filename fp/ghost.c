@@ -15,6 +15,7 @@ void *ghost_thread(void *arg) {
 
     return NULL;
 }
+
 int ghost_place(Ghost *ghost, Building *building) {
     if (ghost == NULL || building == NULL)
         return C_ERR_BAD_ARG;
@@ -78,17 +79,12 @@ int ghost_move(Ghost *ghost) {
         return C_OK;
     }
 
+    pthread_mutex_unlock(&current_room->lock);
+
     // leave current room
     room_leave(current_room, ghost, NULL);
 
-    pthread_mutex_unlock(&current_room->lock);
-
-    // enter next room
-    pthread_mutex_lock(&next_room->lock);
-
     room_enter(next_room, ghost, NULL, false);
-
-    pthread_mutex_unlock(&next_room->lock);
 
     return C_OK;
 }
@@ -117,11 +113,7 @@ int ghost_haunt(Ghost *ghost) {
     int index = tools_rand_int(0, count);
     enum EvidenceType selected = evidence[index];
 
-    pthread_mutex_lock(&ghost->room->lock);
-
     room_haunt(ghost->room, &ghost->recorder, selected);
-
-    pthread_mutex_unlock(&ghost->room->lock);
 
     return C_OK;
 }
@@ -137,12 +129,8 @@ int ghost_turn(Ghost *ghost) {
 
     if (ghost->turn_count == 0) {
 
-        pthread_mutex_lock(&ghost->room->lock);
-
         // remove ghost from its room and record the exit
         room_exit(ghost->room, ghost, NULL, 0);
-
-        pthread_mutex_unlock(&ghost->room->lock);
 
         ghost->room = NULL;
 
@@ -173,12 +161,8 @@ int ghost_turn(Ghost *ghost) {
     // exit if turn count expired
     if (ghost->turn_count == 0) {
 
-        pthread_mutex_lock(&ghost->room->lock);
-
         // remove ghost from its room and record the exit
         room_exit(ghost->room, ghost, NULL, 0);
-
-        pthread_mutex_unlock(&ghost->room->lock);
 
         ghost->room = NULL;
 
@@ -191,4 +175,13 @@ int ghost_turn(Ghost *ghost) {
     record_end_turn(&ghost->recorder);
 
     return C_OK;
+}
+
+bool room_ghost_here(Room* room){
+
+    pthread_mutex_lock(&room->lock);
+    bool here = room->ghost_present;
+    pthread_mutex_unlock(&room->lock);
+    return here;
+
 }

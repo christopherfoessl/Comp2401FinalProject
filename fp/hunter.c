@@ -35,8 +35,13 @@ int hunter_turn(Hunter* hunter){
     int err;
     bool report_success;
     bool avalible_devices;
+    bool ghost_present;
 
-    if(hunter->room->ghost_present){
+    ghost_present = room_ghost_here(hunter-> room); 
+    
+
+    //using a lock on the ghost variable in order to protect it from race conditions
+    if(ghost_present){
         hunter->fear++;
     }
     
