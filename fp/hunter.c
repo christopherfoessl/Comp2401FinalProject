@@ -3,6 +3,20 @@
 #include <string.h>
 #include <stdio.h>
 
+// for hunter threading
+void *hunter_thread(void *arg) {
+    Hunter *hunter = arg;
+
+    while (hunter->room != NULL) {
+        int err = hunter_turn(hunter);
+
+        if (err != C_OK)
+            break;
+    }
+
+    return NULL;
+}
+
 int hunter_place(Hunter* hunter, Building* building, int max_fear){
     if(hunter == NULL || building == NULL){
         return C_ERR_BAD_ARG;

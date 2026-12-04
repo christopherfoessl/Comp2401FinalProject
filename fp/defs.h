@@ -46,6 +46,7 @@ struct Room {
 
 	EvidenceByte evidence;
 	pthread_mutex_t lock;
+	bool lock_initialized;
 };
 typedef struct TrailNode {
 	Room *room;
@@ -78,9 +79,8 @@ typedef struct Building {
     Van* van;
     Hunter **hunters;
     int num_hunters;
-	int hunter_capacity;
-	pthread_mutex_t occupancy_lock;
-	bool occupancy_lock_initialized;
+	int hunter_capacity
+	
     
 } Building;
 
