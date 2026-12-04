@@ -29,8 +29,9 @@ typedef struct TrailNode TrailNode;
 
 
 typedef struct Van {
-	int devices[EVIDENCE_TYPE_COUNT];
-	EvidenceByte evidence;		
+	sem_t devices[EVIDENCE_TYPE_COUNT];
+	EvidenceByte evidence;	
+	pthread_mutex_t lock;	
 } Van;
 
 struct Room {
