@@ -207,6 +207,7 @@ Hunter *hunter_create(const char *name) {
     hunter->heading_back = false;
     hunter->searches     = 0;
     hunter->id           = 0;
+    hunter->exit_reason = EXIT_NONE;
 
     hunter->trail = malloc(sizeof(Trail));
     if (hunter->trail == NULL) {

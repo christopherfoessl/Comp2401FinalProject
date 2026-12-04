@@ -58,6 +58,7 @@ typedef struct Trail {
 } Trail;
 
 typedef struct Hunter {
+	enum ExitReason exit_reason;
 	char name[25];	
 	struct Recorder recorder;
 	Room *room;

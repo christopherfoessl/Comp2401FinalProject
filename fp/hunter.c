@@ -46,6 +46,7 @@ int hunter_turn(Hunter* hunter){
     }
     
     if(hunter->fear >= hunter->fear_max){
+        hunter->exit_reason = EXIT_EVIDENCE;
         err = room_exit(hunter->room, NULL, hunter, EXIT_AFRAID);
         if(err != C_OK) return err;
         clear_trail(hunter);
@@ -54,6 +55,7 @@ int hunter_turn(Hunter* hunter){
     }
 
     if(hunter->turn_count <= 0){
+        hunter->exit_reason = EXIT_DAWN;
         err = room_exit(hunter->room, NULL, hunter, EXIT_DAWN);
         if(err != C_OK) return err;
         clear_trail(hunter);
@@ -66,6 +68,7 @@ int hunter_turn(Hunter* hunter){
     if(hunter->room->van != NULL && (hunter->device == EV_NONE || hunter->heading_back)){
         report_success = van_report(hunter, hunter->room->van);
         if(report_success){
+            hunter->exit_reason = EXIT_EVIDENCE;
             err = room_exit(hunter->room, NULL, hunter, EXIT_EVIDENCE);
             if(err != C_OK) return err;
             clear_trail(hunter);

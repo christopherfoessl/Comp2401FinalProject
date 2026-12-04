@@ -12,6 +12,24 @@ bool any_hunter_active(Building* building){
     return false;
 }
 
+// prints each hunter's exit reason, the ghost the case board names, and the actual ghost
+static void print_results(Building* building, Ghost* ghost){
+    printf("\n=== Results ===\n");
+
+    for (int i = 0; i < building->num_hunters; i++) {
+        Hunter* h = building->hunters[i];
+        printf("%-24s %s\n", h->name, exit_reason_to_string(h->exit_reason));
+    }
+
+    enum GhostType guess;
+    if (evidence_identifies_ghost(building->van->evidence, &guess)) {
+        printf("Case board identifies: %s\n", ghost_to_string(guess));
+    } else {
+        printf("Case board identifies: no ghost (not enough evidence)\n");
+    }
+    printf("Actual ghost:          %s\n", ghost_to_string(ghost->type));
+}
+
 /* A starting point: change this file however you like. */
 int main(int argc, char* argv[]){
     struct Config config;
@@ -75,7 +93,7 @@ int main(int argc, char* argv[]){
             pthread_join(hunter_threads[i], NULL);
         }
         free(hunter_threads); 
-        building_print(&building);
+        print_results(&building, &ghost);
         building_cleanup(&building);
         return 0;
     }
@@ -115,9 +133,7 @@ int main(int argc, char* argv[]){
             printf("Simulation stopped: error %d\n", err);
             return 1;
         }
-
-        building_print(&building);
-
+        print_results(&building, &ghost);
         building_cleanup(&building);
     
         return 0;
