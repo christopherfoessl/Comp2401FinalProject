@@ -34,6 +34,8 @@ int main(int argc, char* argv[])
     // TODO: run the drill: sequential, or threaded with --threaded.
     // TODO: print the results.
     // TODO: clean up the building.
+
+    
     building_cleanup(&building);   
     return 0;
 }

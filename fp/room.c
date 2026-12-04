@@ -2,7 +2,7 @@
 #include <stdlib.h> 
 #include <string.h> 
 
-int room_enter(Room *room, struct Ghost *ghost, struct Hunter *hunter, bool trail){
+int room_enter(Room *room, struct Ghost *ghost, struct Hunter *hunter, bool heading_back){
     
     if(hunter == NULL && ghost == NULL ){
         return C_ERR_BAD_ARG;
@@ -19,7 +19,7 @@ int room_enter(Room *room, struct Ghost *ghost, struct Hunter *hunter, bool trai
         Recorder* rec = &hunter->recorder;
         hunter->room = room;
         room->hunter_count = room->hunter_count + 1;
-        record_event(rec, REC_ENTER, room->index, trail);
+        record_event(rec, REC_ENTER, room->index, heading_back);
 
         return C_OK;
     }
@@ -89,7 +89,6 @@ bool room_search(Room* room, Recorder* rec, enum EvidenceType device){
     record_event(rec, REC_READ, room->index, device);
 
     if(device & room->evidence){
-        room->evidence &= ~device;
         record_event(rec, REC_FOUND, room->index, device);
         return true;
     }
@@ -124,7 +123,7 @@ int room_exit(Room *room, struct Ghost *ghost, struct Hunter *hunter, int reason
         Recorder* rec = &ghost->recorder;
         ghost->room = NULL;
         room->ghost_present = false;
-        record_event(rec, REC_EXIT, room->index, 0);
+        record_event(rec, REC_EXIT, room->index, reason);
 
         return C_OK;
     }
