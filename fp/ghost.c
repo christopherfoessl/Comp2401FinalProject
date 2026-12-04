@@ -22,7 +22,7 @@ int ghost_place(Ghost *ghost, Building *building) {
     ghost->room = building->rooms[room_index];
 
     // set turn budget
-    ghost->turn_count = 200;
+    ghost->turn_count = GHOST_TURNS;
 
 
     ghost->room->ghost_present = true;
@@ -169,3 +169,4 @@ int ghost_turn(Ghost *ghost, Building *building) {
 
     return C_OK;
 }
+
