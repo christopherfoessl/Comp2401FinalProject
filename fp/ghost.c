@@ -2,7 +2,19 @@
 #include "tools.h"
 #include <stdlib.h>
 
+// threading
+void *ghost_thread(void *arg) {
+    Ghost *ghost = arg;
 
+    while (ghost->room != NULL) {
+        int err = ghost_turn(ghost);
+
+        if (err != C_OK)
+            break;
+    }
+
+    return NULL;
+}
 int ghost_place(Ghost *ghost, Building *building) {
     if (ghost == NULL || building == NULL)
         return C_ERR_BAD_ARG;

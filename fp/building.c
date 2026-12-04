@@ -57,21 +57,28 @@ static int load_header(FILE *fp, unsigned char *entry_room, unsigned short *room
 static int load_rooms(struct Building* building, FILE *fp, unsigned char entry_room, unsigned short room_count, int record_size, Van *van){
     for(int i = 0; i < room_count; i++){
         Room *room = calloc(1, sizeof(Room));
-        if(room == NULL){
-            free(room);
+        if (room == NULL) {
             return C_ERR_ALLOC;
         }
+
+        // init mutex
+        if (pthread_mutex_init(&room->lock, NULL) != 0) {
+            free(room);
+            return C_ERR;
+        }
+
+        room->lock_initialized = true;
+
+        // store so building cleanup can clean if fails
+        building->rooms[i] = room;
         // 3 because the 4 tailing bytes and the added one for null pointer
         char* ptr_room_name = malloc(record_size - 3);
 
-        if(ptr_room_name == NULL){
-            free(room);
-            free(ptr_room_name);
+        if (ptr_room_name == NULL) {
             return C_ERR_ALLOC;
         }
 
         if (fread(ptr_room_name, record_size - 4, 1, fp) != 1) {
-            free(room);
             free(ptr_room_name);
             return C_ERR_IO;
         }
@@ -98,7 +105,6 @@ int connect_rooms(struct Building* building, const char* path, int room_count, i
     FILE *fp = fopen(path, "rb");
 
     if(fp == NULL){
-        building_cleanup(building);
         return C_ERR_IO;
     }
     
@@ -127,14 +133,6 @@ int connect_rooms(struct Building* building, const char* path, int room_count, i
 
 int building_load(struct Building* building, const char* path){
     if (building == NULL || path == NULL) return C_ERR_BAD_ARG;
-
-    building->occupancy_lock_initialized = false;
-
-    if (pthread_mutex_init(&building->occupancy_lock, NULL) != 0) {
-        return C_ERR_IO;
-    }
-
-    building->occupancy_lock_initialized = true;
 
     // start empty so cleanup is always safe
     for (int i = 0; i < 32; i++) {
@@ -307,6 +305,12 @@ void building_cleanup(struct Building* building) {
     // frees each room and its name
     for (int i = 0; i < building->room_count; i++) {
         if (building->rooms[i] != NULL) {
+
+            if (building->rooms[i]->lock_initialized) {
+                pthread_mutex_destroy(&building->rooms[i]->lock);
+                building->rooms[i]->lock_initialized = false;
+            }
+
             free(building->rooms[i]->name);
             free(building->rooms[i]);
             building->rooms[i] = NULL;
@@ -341,8 +345,4 @@ void building_cleanup(struct Building* building) {
     building->num_hunters = 0;
     building->hunter_capacity = 0;
 
-    if (building->occupancy_lock_initialized) {
-        pthread_mutex_destroy(&building->occupancy_lock);
-        building->occupancy_lock_initialized = false;
-    }
 }
