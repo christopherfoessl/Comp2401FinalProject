@@ -7,6 +7,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
+#include <pthread.h>
+#include <stdbool.h>
+#include <semaphore.h>
 #define HUNTER_TURNS 200
 #define GHOST_TURNS  200
 #define GIVE_UP_SEARCHES 10 
@@ -41,6 +44,7 @@ struct Room {
 	int hunter_count;
 
 	EvidenceByte evidence;
+	pthread_mutex_t lock;
 };
 typedef struct TrailNode {
 	Room *room;
