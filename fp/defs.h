@@ -69,12 +69,11 @@ typedef struct Hunter {
 typedef struct Building {
     Room *rooms[32];
     int room_count;
-    int hunter_capacity;
     Room *entry;
     Van* van;
     Hunter **hunters;
     int num_hunters;
-
+	int hunter_capacity;
 	pthread_mutex_t occupancy_lock;
 	bool occupancy_lock_initialized;
     
@@ -336,7 +335,7 @@ void  hunter_search(Hunter* hunter);
  *
  * @return C_OK if successful, or an error code if an error occurs
  */
-int   hunter_leave(Hunter* hunter, enum ExitReason reason);
+int	hunter_leave(Hunter* hunter, enum ExitReason reason);
 
 // trail methods
 
@@ -348,7 +347,7 @@ int   hunter_leave(Hunter* hunter, enum ExitReason reason);
  *
  * @return C_OK if successful, or C_ERR_ALLOC if allocation fails
  */
-int   push_trail(Hunter* hunter, Room* room);
+int push_trail(Hunter* hunter, Room* room);
 
 /**
  * @brief returns the room on top of a hunter's trail without removing it
@@ -374,6 +373,9 @@ void  pop_trail(Hunter* hunter);
  * @param[in,out] hunter the hunter whose trail is cleared
  */
 void  clear_trail(Hunter* hunter);
+
+
+bool any_hunter_active(Building* building);
 
 #endif
 
