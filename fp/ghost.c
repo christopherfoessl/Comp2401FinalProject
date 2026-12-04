@@ -24,7 +24,7 @@ int ghost_place(Ghost *ghost, Building *building) {
         return C_ERR_BAD_INPUT;
 
     // set turn budget
-    ghost->turn_count = 200;
+    ghost->turn_count = GHOST_TURNS;
 
 
     ghost->room->ghost_present = true;
@@ -44,8 +44,8 @@ int ghost_place(Ghost *ghost, Building *building) {
 }
 
 
-int ghost_move(Ghost *ghost, Building *building) {
-    if (ghost == NULL || building == NULL || ghost->room == NULL)
+int ghost_move(Ghost *ghost) {
+    if (ghost == NULL || ghost->room == NULL)
         return C_ERR_BAD_ARG;
 
     Room *current_room = ghost->room;
@@ -84,8 +84,8 @@ int ghost_move(Ghost *ghost, Building *building) {
 
 
 
-int ghost_haunt(Ghost *ghost, Building *building) {
-    if (ghost == NULL || building == NULL || ghost->room == NULL)
+int ghost_haunt(Ghost *ghost) {
+    if (ghost == NULL || ghost->room == NULL)
         return C_ERR_BAD_ARG;
 
     enum EvidenceType evidence[3];
@@ -118,8 +118,8 @@ int ghost_haunt(Ghost *ghost, Building *building) {
 
 
 
-int ghost_turn(Ghost *ghost, Building *building) {
-    if (ghost == NULL || building == NULL || ghost->room == NULL)
+int ghost_turn(Ghost *ghost) {
+    if (ghost == NULL || ghost->room == NULL)
         return C_ERR_BAD_ARG;
 
 
@@ -146,10 +146,10 @@ int ghost_turn(Ghost *ghost, Building *building) {
 
     if (action == 0) {
         // move
-        err = ghost_move(ghost, building);
+        err = ghost_move(ghost);
     } else {
         // leave evidence
-        err = ghost_haunt(ghost, building);
+        err = ghost_haunt(ghost);
     }
 
     if (err != C_OK)

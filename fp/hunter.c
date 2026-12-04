@@ -17,7 +17,7 @@ int hunter_place(Hunter* hunter, Building* building, int max_fear){
     hunter->fear_max = max_fear;
     return C_OK;
 }
-int hunter_turn(Building* building, Hunter* hunter){
+int hunter_turn(Hunter* hunter){
     int err;
     bool report_success;
     bool avalible_devices;
@@ -86,7 +86,7 @@ int hunter_turn(Building* building, Hunter* hunter){
             err = hunter_wander(hunter);
             if(err != C_OK) return err;
         }
-        if(hunter->room == building->entry){
+        if(hunter->room->van != NULL){
             clear_trail(hunter);
         }
         hunter->turn_count--;
