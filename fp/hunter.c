@@ -4,9 +4,6 @@
 #include <stdio.h>
 
 int hunter_place(Hunter* hunter, Building* building, int max_fear){
-    //TODO: place all the hunters at the start of the simulation
-    //TODO: make sure every hunter records INIT once
-
     if(hunter == NULL || building == NULL){
         return C_ERR_BAD_ARG;
     }
@@ -28,7 +25,7 @@ int hunter_turn(Building* building, Hunter* hunter){
     if(hunter->room->ghost_present){
         hunter->fear++;
     }
-
+    
     if(hunter->fear >= hunter->fear_max){
         err = room_exit(hunter->room, NULL, hunter, EXIT_AFRAID);
         if(err != C_OK) return err;
@@ -45,6 +42,7 @@ int hunter_turn(Building* building, Hunter* hunter){
         return C_OK;
     }
 
+    //used a if else tree for design
     //if they dont have a device or theyre heading back and at the van
     if(hunter->room->van != NULL && (hunter->device == EV_NONE || hunter->heading_back)){
         report_success = van_report(hunter, hunter->room->van);
