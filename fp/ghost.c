@@ -1,3 +1,11 @@
+/*
+* ghost.c is the file responsible for providing behavior and dealing with
+* the state of the ghost (it's struct) in the simulation. It provides methods to
+* place the ghost in the building, move the ghost, make the ghost haunt, along with
+* helper methods for multi threading.
+*/
+
+
 #include "defs.h"
 #include "tools.h"
 #include <stdlib.h>

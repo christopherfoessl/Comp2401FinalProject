@@ -1,3 +1,10 @@
+/*
+* building.c is the main file dealing with the initialization and logic behind the building.
+* It provides the building with an initial state matching that of the building struct and loads from a file.
+* The building is responsible for freeing memory as it also loads the hunters, rooms, connects the rooms, and adds the hunters.
+*/
+
+
 #include "defs.h"
 #include <stdlib.h>
 #include <string.h>
