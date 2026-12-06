@@ -2,6 +2,12 @@
 #include <stdlib.h> 
 #include <string.h> 
 
+/*
+This file is every fucnction that manipulates the van struct, it handles handing out new devices through van_take,
+and recieving devices that hunters return through van return, van report handles any new evidence that has been found
+and adds it to the case board. 
+*/
+
 bool van_report(Hunter* hunter, Van* van){
 
     pthread_mutex_lock(&van->lock);

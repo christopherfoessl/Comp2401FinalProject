@@ -92,8 +92,37 @@ typedef struct Ghost {
 } Ghost;
 
 // building methods
+/**
+ * @brief loads every room, its name and its connections, the entry, and the van's
+ *        devices from a .bldg file
+ *
+ * On any error, everything it allocated is freed before returning.
+ *
+ * @param[out] building the building to fill
+ * @param[in]  path     the path to the .bldg file
+ *
+ * @return C_OK if successful, C_ERR_IO if the file can't be opened or read, or
+ *         C_ERR_BAD_INPUT if it doesn't start with BLDG, has no rooms or more than
+ *         32 rooms, or names an entry that doesn't exist
+ */
 int  building_load(struct Building* building, const char* path);
+
+/**
+ * @brief prints the room count, the entry, and each room with its connections,
+ *        in file order
+ *
+ * @param[in] building the building to print
+ */
 void building_print(const struct Building* building);
+
+/**
+ * @brief frees everything the building owns: each room and its name and lock,
+ *        the van and its locks, and each hunter with its trail
+ *
+ * Safe to call on a partly loaded building.
+ *
+ * @param[in,out] building the building to clean up
+ */
 void building_cleanup(struct Building* building);
 
 // ghost methods
@@ -257,6 +286,8 @@ bool van_take(Hunter* hunter, Van* van);
  *
  * @param[in,out] hunter the hunter returning its device
  * @param[in,out] van    the van receiving the device
+ *
+ * @return C_OK if successful, or an error code if the device couldn't be returned
  */
 int van_return(Hunter* hunter, Van* van);
 
@@ -290,7 +321,6 @@ int   hunter_place(Hunter* hunter, Building* building, int max_fear);
  * @brief executes one turn of a hunter's simulation: fear, leaving, the van,
  *        searching, and moving
  *
- * @param[in]     building the building containing the hunter
  * @param[in,out] hunter   the hunter taking its turn
  *
  * @return C_OK if successful, or an error code if an error occurs
@@ -377,9 +407,42 @@ void  pop_trail(Hunter* hunter);
 void  clear_trail(Hunter* hunter);
 
 
+// simulation helpers
+
+/**
+ * @brief checks whether any hunter is still in the building
+ *
+ * @param[in] building the building that owns the hunters
+ *
+ * @return true if at least one hunter hasn't exited, otherwise false
+ */
 bool any_hunter_active(Building* building);
+
+/**
+ * @brief thread function for --threaded mode: runs the ghost's turns until it exits
+ *
+ * @param[in,out] arg a pointer to the ghost
+ *
+ * @return NULL
+ */
 void* ghost_thread(void* arg);
+
+/**
+ * @brief thread function for --threaded mode: runs a hunter's turns until it exits
+ *
+ * @param[in,out] arg a pointer to the hunter
+ *
+ * @return NULL
+ */
 void* hunter_thread(void* arg);
+
+/**
+ * @brief checks whether the ghost is in a room, reading it under the room's lock
+ *
+ * @param[in] room the room to check
+ *
+ * @return true if the ghost is in the room, otherwise false
+ */
 bool room_ghost_here(Room* room);
 
 #endif

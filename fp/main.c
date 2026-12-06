@@ -2,6 +2,18 @@
 
 #include "defs.h"
 
+/*
+this file is what builds the programming calling functions from all other c files
+it loads the building through calling functions from the building.c file and info from the specified
+input in config.building, it then does the same for the crew. then places the ghost and the crew using 
+functions in ghost.c and hunters.c, then will print the result. if the program is run sequentially it will run, 
+the second main block of code which processes the ghost turn first, then each hunter in the order within the hunters
+array in building. This will run each turn until either all hunters exit, or it reaches dawn (200 turns),
+if the program is run sequentially we place the hunters and ghost the same way, alocate a p_thread and create a thread 
+for each hunter as well as the ghost and run the simulation once complete with rejoin the threads. in both cases
+we print the results
+*/
+
 // used by hunter turns only used in main to see if any hunters left in building
 bool any_hunter_active(Building* building){
     for (int i = 0; i < building->num_hunters; i++) {
@@ -66,7 +78,7 @@ int main(int argc, char* argv[]){
             return 1;
         }
     }
-    
+    //threaded
     if(config.threaded){
 
         // this is where the ghost_thread is stored
@@ -97,7 +109,7 @@ int main(int argc, char* argv[]){
         building_cleanup(&building);
         return 0;
     }
-
+    //non threaded
     else {
 
         //while loop for each turn, if there is no hunters in any rooms in the building or the ghost has exited then break print then clean 

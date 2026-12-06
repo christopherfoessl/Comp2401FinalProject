@@ -2,6 +2,13 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
+/*
+hunter.c is all functions that maniuplate the hunter struct, it holds hunters place which places the hunters at the start,
+and a function that runs each hunter turns, all other fuctions created are sub functions that do specific tasks at each condition
+for example if the hunter has found evidence it calls hunter retrace it retraces its steps based on the trail or hunter wander
+which will choose a random room for the hunter to go into at the end of the turn given the condition is met. for any interation with
+the van hunters.c calls functions from van.c.
+*/
 
 // for hunter threading
 void *hunter_thread(void *arg) {
