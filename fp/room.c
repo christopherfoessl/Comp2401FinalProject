@@ -1,3 +1,14 @@
+/*
+ * room.c is responsible for managing room operations and maintaining
+ * room state within the simulation. It provides functions for entities
+ * to enter, leave, and exit rooms, as well as for the ghost to leave
+ * evidence and hunters to search for evidence.
+ *
+ * it also handles syncronization to protect against multiple entities
+ * touching room state at the same time when running the simulation multi threadded.
+ */
+
+
 #include "defs.h"
 #include <stdlib.h> 
 #include <string.h> 
